@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="./sass/style.css">
+    <style>
+        .admin-panel-container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+            padding: 32px;
+        }
+        .admin-panel-container h2 {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .admin-panel-section {
+            margin-bottom: 32px;
+        }
+        .admin-panel-section h3 {
+            margin-bottom: 12px;
+        }
+        .admin-panel-section ul {
+            list-style: none;
+            padding: 0;
+        }
+        .admin-panel-section ul li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-panel-container">
+        <h2>Welcome to Admin Panel</h2>
+        <div class="admin-panel-section">
+            <h3>Feedback</h3>
+            <ul id="feedback-list">
+                <li>Loading feedback...</li>
+            </ul>
+            <h3>Newsletter Subscribers</h3>
+            <ul id="subscriber-list">
+                <li>Loading subscribers...</li>
+            </ul>
+        </div>
+        <div class="admin-panel-section">
+            <h3>Site Settings</h3>
+            <ul>
+                <li>Change site title</li>
+                <li>Update homepage content</li>
+            </ul>
+        </div>
+        <div class="admin-panel-section">
+            <h3>Recent Activity</h3>
+            <ul id="visitor-list">
+                <li>Loading recent visitors...</li>
+            </ul>
+        </div>
+        <button onclick="window.location.href='admin-login.html'">Logout</button>
+        </div>
+        <script>
+            // Fetch feedback from backend and display
+            fetch('http://localhost:3001/api/feedback')
+                .then(res => res.json())
+                .then(feedbacks => {
+                    const list = document.getElementById('feedback-list');
+                    if (feedbacks.length === 0) {
+                        list.innerHTML = '<li>No feedback yet.</li>';
+                    } else {
+                        list.innerHTML = '';
+                        feedbacks.slice(-10).reverse().forEach(fb => {
+                            const li = document.createElement('li');
+                            li.innerHTML = `<strong>${fb.name}</strong> (${fb.email || 'No email'})<br>${fb.message}<br><small>${new Date(fb.timestamp).toLocaleString()}</small>`;
+                            list.appendChild(li);
+                        });
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('feedback-list').innerHTML = '<li>Error loading feedback.</li>';
+                });
+            // Fetch subscribers from backend and display
+            fetch('http://localhost:3001/api/subscribers')
+                .then(res => res.json())
+                .then(subscribers => {
+                    const list = document.getElementById('subscriber-list');
+                    if (subscribers.length === 0) {
+                        list.innerHTML = '<li>No subscribers yet.</li>';
+                    } else {
+                        list.innerHTML = '';
+                        subscribers.forEach(email => {
+                            const li = document.createElement('li');
+                            li.textContent = email;
+                            list.appendChild(li);
+                        });
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('subscriber-list').innerHTML = '<li>Error loading subscribers.</li>';
+                });
+
+            // Fetch recent visitors from backend and display
+            fetch('http://localhost:3001/api/visitors')
+                .then(res => res.json())
+                .then(visitors => {
+                    const list = document.getElementById('visitor-list');
+                    if (visitors.length === 0) {
+                        list.innerHTML = '<li>No recent visitors yet.</li>';
+                    } else {
+                        list.innerHTML = '';
+                        visitors.slice(-10).reverse().forEach(v => {
+                            const li = document.createElement('li');
+                            li.textContent = `IP: ${v.ip} | Time: ${new Date(v.timestamp).toLocaleString()}`;
+                            list.appendChild(li);
+                        });
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('visitor-list').innerHTML = '<li>Error loading visitors.</li>';
+                });
+        </script>
+</body>
+</html>
